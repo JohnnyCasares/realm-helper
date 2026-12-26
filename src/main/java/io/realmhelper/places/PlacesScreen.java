@@ -2,10 +2,10 @@ package io.realmhelper.places;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 import io.realmhelper.Settings;
-import io.realmhelper.Settings.Option;
+import io.realmhelper.hud.Dashboard;
+import io.realmhelper.hud.Hud;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-/** Save where you are standing, manage saved places, and switch the on-screen displays on and off. */
+/** Save where you are standing and manage saved places. Also leads to the {@link Dashboard}. */
 public final class PlacesScreen extends Screen {
 	private static final int WIDTH = 300;
 	private static final int ROW = 22;
@@ -26,16 +26,18 @@ public final class PlacesScreen extends Screen {
 
 	private final Places places;
 	private final Settings settings;
+	private final Hud hud;
 	private @Nullable EditBox name;
 	private String typed = "";
 	private int page;
 	/** Delete asks twice: the first press only arms the button. */
 	private @Nullable Place deleting;
 
-	public PlacesScreen(Places places, Settings settings) {
+	public PlacesScreen(Places places, Settings settings, Hud hud) {
 		super(Component.translatable("realmhelper.places"));
 		this.places = places;
 		this.settings = settings;
+		this.hud = hud;
 	}
 
 	@Override
@@ -69,21 +71,14 @@ public final class PlacesScreen extends Screen {
 		}
 
 		if (pages() > 1) {
-			int y = height - 72;
+			int y = height - 50;
 			addRenderableWidget(Button.builder(Component.literal("<"), button -> turn(-1)).bounds(width / 2 - 50, y, 20, 18).build()).active = page > 0;
 			addRenderableWidget(Button.builder(Component.literal(">"), button -> turn(1)).bounds(width / 2 + 30, y, 20, 18).build()).active = page < pages() - 1;
 		}
 
-		addRenderableWidget(Button.builder(mapLabel(), button -> {
-			settings.nextMapSize();
-			button.setMessage(mapLabel());
-		}).bounds(left, height - 26, 72, 20).build());
-		addToggle(Option.COMPASS, "realmhelper.toggle.compass", left + 76, height - 26, 72);
-		addToggle(Option.INFO, "realmhelper.toggle.info", left + 152, height - 26, 72);
-		addToggle(Option.ARMOR, "realmhelper.toggle.armor", left, height - 48, 98);
-		addToggle(Option.MOB_WARNING, "realmhelper.toggle.mobs", left + 101, height - 48, 98);
-		addToggle(Option.DAY_BAR, "realmhelper.toggle.day", left + 202, height - 48, 98);
-		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(left + 228, height - 26, 72, 20).build());
+		addRenderableWidget(Button.builder(Component.translatable("realmhelper.dashboard.open"), button -> minecraft.gui.setScreen(new Dashboard(this, settings, hud)))
+				.bounds(left, height - 26, 148, 20).build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(left + 152, height - 26, 148, 20).build());
 	}
 
 	@Override
@@ -91,17 +86,6 @@ public final class PlacesScreen extends Screen {
 		if (name != null) {
 			setInitialFocus(name);
 		}
-	}
-
-	private Component mapLabel() {
-		return Component.translatable("realmhelper.map." + settings.mapSize().name().toLowerCase(Locale.ROOT));
-	}
-
-	private void addToggle(Option option, String label, int x, int y, int buttonWidth) {
-		addRenderableWidget(Button.builder(CommonComponents.optionStatus(Component.translatable(label), settings.isOn(option)), button -> {
-			settings.toggle(option);
-			button.setMessage(CommonComponents.optionStatus(Component.translatable(label), settings.isOn(option)));
-		}).bounds(x, y, buttonWidth, 20).build());
 	}
 
 	@Override
@@ -156,7 +140,7 @@ public final class PlacesScreen extends Screen {
 			graphics.text(font, where, left + 9, y + 10, 0xFFA0A0A0);
 		}
 		if (pages() > 1) {
-			graphics.centeredText(font, (page + 1) + " / " + pages(), width / 2, height - 67, 0xFFFFFFFF);
+			graphics.centeredText(font, (page + 1) + " / " + pages(), width / 2, height - 45, 0xFFFFFFFF);
 		}
 	}
 
@@ -168,7 +152,7 @@ public final class PlacesScreen extends Screen {
 	}
 
 	private int rows() {
-		return Math.max(1, (height - 76 - LIST_TOP) / ROW);
+		return Math.max(1, (height - 54 - LIST_TOP) / ROW);
 	}
 
 	private int pages() {

@@ -8,7 +8,10 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Properties;
 
+import io.realmhelper.hud.Spot;
+import io.realmhelper.hud.Widget;
 import io.realmhelper.sort.Sorter.Area;
+import org.jspecify.annotations.Nullable;
 
 /** The mod's on/off switches, saved in a small text file. */
 public final class Settings {
@@ -17,7 +20,7 @@ public final class Settings {
 		AUTO_SORT_INVENTORY("autoSortInventory", false),
 		COMPASS("compass", true),
 		INFO("info", true),
-		DAY_BAR("dayBar", true),
+		CLOCK("clock", true),
 		ARMOR("armor", true),
 		MOB_WARNING("mobWarning", true);
 
@@ -84,8 +87,30 @@ public final class Settings {
 		set("mapSize", sizes[(mapSize().ordinal() + 1) % sizes.length].name().toLowerCase(Locale.ROOT));
 	}
 
+	/** Where a display was put, or its usual spot. Null for the info lines while they follow the map. */
+	public @Nullable Spot spot(Widget widget) {
+		Spot moved = Spot.parse(values.getProperty("place." + widget.key));
+		return moved == null ? widget.initial : moved;
+	}
+
+	/** Takes effect at once. Call {@link #save()} when the player lets go. */
+	public void move(Widget widget, Spot spot) {
+		values.setProperty("place." + widget.key, spot.save());
+	}
+
+	public void resetSpots() {
+		for (Widget widget : Widget.values()) {
+			values.remove("place." + widget.key);
+		}
+		save();
+	}
+
 	private void set(String key, String value) {
 		values.setProperty(key, value);
+		save();
+	}
+
+	public void save() {
 		try {
 			Files.createDirectories(file.getParent());
 			try (Writer writer = Files.newBufferedWriter(file)) {

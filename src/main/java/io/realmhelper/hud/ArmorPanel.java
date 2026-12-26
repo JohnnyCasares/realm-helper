@@ -3,6 +3,8 @@ package io.realmhelper.hud;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.realmhelper.hud.Spot.Box;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,26 +13,28 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-/** Shows how much life is left in the armour you wear and the shield you hold, on the right of the screen. */
+/** Shows how much life is left in the armour you wear and the shield you hold. */
 public final class ArmorPanel {
 	private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 	private static final List<EquipmentSlot> HANDS = List.of(EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND);
-	private static final int ROW = 17;
+	static final int ROW = 17;
+	/** An icon and "100%". */
+	static final int WIDTH = 44;
 
 	private ArmorPanel() {
 	}
 
-	public static void draw(Minecraft minecraft, GuiGraphicsExtractor graphics) {
+	static void draw(Minecraft minecraft, GuiGraphicsExtractor graphics, Box box, boolean onRight) {
 		List<ItemStack> items = itemsOf(minecraft.player);
 		Font font = minecraft.font;
-		int right = graphics.guiWidth() - 4;
-		// Just above the middle: below the potion icons, and clear of several lines of subtitles.
-		int y = Math.max(54, (graphics.guiHeight() - items.size() * ROW) / 2 - 14);
+		// Icons go on the side nearest the edge of the screen.
+		int icon = onRight ? box.right() - 16 : box.x();
+		int y = box.y();
 		for (ItemStack stack : items) {
-			graphics.item(stack, right - 16, y);
+			graphics.item(stack, icon, y);
 			if (stack.isDamageableItem()) {
 				String text = percentLeft(stack.getDamageValue(), stack.getMaxDamage()) + "%";
-				graphics.text(font, text, right - 19 - font.width(text), y + 4, 0xFF000000 | stack.getBarColor());
+				graphics.text(font, text, onRight ? icon - 3 - font.width(text) : icon + 19, y + 4, 0xFF000000 | stack.getBarColor());
 			}
 			y += ROW;
 		}

@@ -2,7 +2,9 @@
 
 A client-side Fabric mod for Minecraft Java 26.4.1. It works on Realms and servers, and nothing is installed there.
 
-![Corner map, day bar and compass](docs/hud.png)
+![Corner map, compass and clock](docs/hud.png)
+
+![The dashboard, where displays can be dragged around](docs/dashboard.png)
 
 ## Install
 
@@ -27,11 +29,12 @@ Everything else works without it. The mod has only been tested on Linux.
   computer and counts toward that plan's usage. Questions and answers are saved with your chat.
 - **Corner map** (top left): the surface around you, north up. No caves, ores, mobs or other players.
 - **Compass bar** (top): directions, your places, and the players the vanilla locator bar shows.
-- **Day bar** (under the map): the whole day as a strip with a sun or moon at the current time, the clock, and
+- **Clock** (top right): half a Minecraft clock, with the sun crossing it by day and the moon by night, the time, and
   the real minutes left until night or day. Orange text means night is less than a minute away. Shows
   Overworld time in the Nether and End too.
-- **M**: names and saves the spot you are standing on, lists your places (hide, delete), and sets the
-  map size (small, medium, large, off) and turns the compass and info lines on or off. Saving a name again moves that place.
+- **Dashboard** (press **M**, then **Dashboard...**): drag the map, compass, clock, info lines and armor panel anywhere, switch
+  each one on or off, and set the map size. They line up with the edges and middle when close.
+- **M**: names and saves the spot you are standing on, and lists your places (hide, delete). Saving a name again moves that place.
 - **Armor and shield** (right edge): how much life each piece has left, green to red.
 - **Mob warning**: a red glow and arrows when a hostile mob within 16 blocks is beside or behind you.
   Only mobs with nothing solid between you count. Endermen and zombified piglins only count when angry.

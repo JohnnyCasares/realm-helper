@@ -11,8 +11,9 @@ feature and key. This file covers how the code is laid out, how to test it, and 
 - `claude/Assistant`: catches `/msg <own name> ...` before it is sent. `ClaudeProcess`: runs the `claude` command,
   locked down. `Answers`: text rules.
 - `sort/`: `SortPlanner` (pure logic), `Sorter` (makes the clicks), `SortControls` (button and key).
-- `places/`: saved places, and `PlacesScreen`, which also holds the switches for the displays.
-- `hud/`: `Hud` lays out the displays; `CornerMap`, `DayBar`, `CompassBar`, `ArmorPanel`, `MobWarning`, `WearWarning`.
+- `places/`: saved places, and `PlacesScreen`.
+- `hud/`: `Hud.layout` gives each `Widget` its box from its `Spot` (side of the screen plus distance, saved in
+  `Settings`); `Dashboard` is the screen for dragging them; `CornerMap`, `DayClock`, `CompassBar`, `ArmorPanel`, `MobWarning`, `WearWarning`.
 - `mixin/`: list new ones in `src/main/resources/realmhelper.mixins.json`. Text: `assets/realmhelper/lang/en_us.json`.
 
 ## Build, test, release
@@ -27,9 +28,10 @@ feature and key. This file covers how the code is laid out, how to test it, and 
 
 ## Easy to get wrong
 - 26.4.1 is not obfuscated and its names are new. Check the real classes instead of relying on memory
-  (`./gradlew genSources` decompiles them). Key codes are SDL scancodes: use `InputConstants.KEY_*`.
+  (`./gradlew genSources` decompiles them). Key codes are SDL scancodes: use `InputConstants.KEY_*`. The left mouse button
+  is not 0: use `event.isLeftMouse()`.
 - The user keeps FPS, position and biome debug lines always on. Hide displays only for the full F3 screen
-  (`Hud.visible`), and start the left side below those lines (`Hud.top`).
+  (`Hud.visible`), and keep the top left corner below those lines (`Hud.reserved`).
 - `R` is taken by the vanilla recipe book, so sort is `Z`.
 - Sorting uses ordinary clicks, at most 3 moves per tick, and must never lose an item. Bundles, the hotbar, armor and
   offhand stay put.

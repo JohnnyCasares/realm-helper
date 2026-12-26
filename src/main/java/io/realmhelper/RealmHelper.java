@@ -76,7 +76,7 @@ public class RealmHelper implements ClientModInitializer {
 				bridge.open();
 			}
 			while (openPlaces.consumeClick()) {
-				minecraft.gui.setScreen(new PlacesScreen(saved, settings));
+				minecraft.gui.setScreen(new PlacesScreen(saved, settings, hud));
 			}
 			sorter.tick(minecraft);
 			hud.tick(minecraft);

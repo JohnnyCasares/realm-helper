@@ -25,7 +25,8 @@ kwin=$!
 for _ in $(seq 40); do [ -S "$XDG_RUNTIME_DIR/$socket" ] && break; sleep .5; done
 WAYLAND_DISPLAY=$socket Xwayland :77 -geometry 1400x900 > "$out/xwayland.log" 2>&1 &
 xwayland=$!
-trap 'kill $xwayland $kwin' EXIT
+# KWin does not always stop when asked nicely.
+trap 'kill $xwayland $kwin; sleep 1; kill -9 $kwin 2> /dev/null' EXIT
 sleep 3
 unset WAYLAND_DISPLAY XAUTHORITY
 export DISPLAY=:77 XDG_SESSION_TYPE=x11 SDL_VIDEODRIVER=x11 SDL_VIDEO_DRIVER=x11 ALSOFT_DRIVERS=null SDL_AUDIO_DRIVER=dummy

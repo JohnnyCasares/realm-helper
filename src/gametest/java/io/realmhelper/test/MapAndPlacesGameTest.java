@@ -9,7 +9,8 @@ import java.util.stream.Stream;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.realmhelper.hud.ArmorPanel;
-import io.realmhelper.hud.DayBar;
+import io.realmhelper.hud.Dashboard;
+import io.realmhelper.hud.DayClock;
 import io.realmhelper.hud.Hud;
 import io.realmhelper.hud.MobWarning;
 import io.realmhelper.places.PlacesScreen;
@@ -82,19 +83,12 @@ public class MapAndPlacesGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("places-screen");
 			for (String size : new String[] {"medium", "large", "off", "small"}) {
-				double[] at = context.computeOnClient(client -> {
-					AbstractWidget button = Screens.getWidgets(client.gui.screen()).stream()
-							.filter(widget -> widget.getMessage().getString().startsWith("Map: ")).findFirst().orElseThrow();
-					double scale = client.getWindow().getGuiScale();
-					return new double[] {(button.getX() + 10) * scale, (button.getY() + 10) * scale};
-				});
-				context.getInput().setCursorPos(at[0], at[1]);
-				context.waitTick();
-				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-				context.waitTick();
+				click(context, "Dashboard...");
+				context.waitForScreen(Dashboard.class);
+				click(context, "Map: ");
 				check(Files.readString(FabricLoader.getInstance().getGameDir().resolve("realm-helper/settings.properties"))
 						.contains("mapSize=" + size), "map size " + size + " is remembered");
-				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+				context.runOnClient(client -> client.gui.setScreen(null));
 				context.waitTicks(5);
 				context.takeScreenshot("map-" + size);
 				context.getInput().pressKey(InputConstants.KEY_M);
@@ -103,7 +97,8 @@ public class MapAndPlacesGameTest implements FabricClientGameTest {
 			}
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 
-			dayBar(context, server);
+			dashboard(context, server);
+			dayClock(context, server);
 			debugLines(context);
 			armorAndMobs(context, server, y);
 			server.runCommand("kill @a");
@@ -117,17 +112,78 @@ public class MapAndPlacesGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** The bar's night must be the game's own night, which is when beds work. */
-	private static void dayBar(ClientGameTestContext context, TestServerContext server) {
+	/** Drags the clock to the bottom left and the map to the right, then puts everything back. */
+	private static void dashboard(ClientGameTestContext context, TestServerContext server) throws IOException {
+		server.runCommand("effect give @a speed 60");
+		server.runCommand("effect give @a slowness 60");
 		context.runOnClient(client -> client.gui.setScreen(null));
-		int[] times = {6000, DayBar.NIGHT_START - 150, DayBar.NIGHT_START + 100, 18000, DayBar.NIGHT_END - 150, DayBar.NIGHT_END + 100};
+		context.waitTicks(5);
+		context.runOnClient(client -> client.gui.toastManager().clear());
+		context.takeScreenshot("clock-with-effects");
+		context.getInput().pressKey(InputConstants.KEY_M);
+		context.waitForScreen(PlacesScreen.class);
+		click(context, "Dashboard...");
+		context.waitForScreen(Dashboard.class);
+		context.waitTicks(2);
+		context.takeScreenshot("dashboard");
+		int[] size = context.computeOnClient(client -> new int[] {client.gui.screen().width, client.gui.screen().height});
+		drag(context, size[0] - 40, 20, 41, size[1] - 40);
+		drag(context, 20, 20, size[0] - 30, 30);
+		context.takeScreenshot("dashboard-moved");
+		Path file = FabricLoader.getInstance().getGameDir().resolve("realm-helper/settings.properties");
+		String saved = Files.readString(file);
+		check(saved.contains("place.clock=start,end,4,") && saved.contains("place.map=end,start,"), "dragged displays are remembered");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.waitTicks(3);
+		context.takeScreenshot("displays-moved");
+		context.getInput().pressKey(InputConstants.KEY_M);
+		context.waitForScreen(PlacesScreen.class);
+		click(context, "Dashboard...");
+		click(context, "Reset positions");
+		check(!Files.readString(file).contains("place."), "positions can be reset");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		server.runCommand("effect clear @a");
+		context.waitTicks(2);
+	}
+
+	private static void drag(ClientGameTestContext context, int fromX, int fromY, int toX, int toY) {
+		int scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+		context.getInput().setCursorPos(fromX * scale, fromY * scale);
+		context.waitTick();
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+		for (int step = 1; step <= 4; step++) {
+			context.getInput().setCursorPos((fromX + (toX - fromX) * step / 4) * scale, (fromY + (toY - fromY) * step / 4) * scale);
+			context.waitTick();
+		}
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+	}
+
+	private static void click(ClientGameTestContext context, String label) {
+		double[] at = context.computeOnClient(client -> {
+			AbstractWidget button = Screens.getWidgets(client.gui.screen()).stream()
+					.filter(widget -> widget.getMessage().getString().startsWith(label)).findFirst().orElseThrow();
+			double scale = client.getWindow().getGuiScale();
+			return new double[] {(button.getX() + 10) * scale, (button.getY() + 10) * scale};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTick();
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+	}
+
+	/** The clock's night must be the game's own night, which is when beds work. */
+	private static void dayClock(ClientGameTestContext context, TestServerContext server) {
+		context.runOnClient(client -> client.gui.setScreen(null));
+		int[] times = {6000, DayClock.NIGHT_START - 150, DayClock.NIGHT_START + 100, 18000, DayClock.NIGHT_END - 150, DayClock.NIGHT_END + 100};
 		for (int time : times) {
 			server.runCommand("time set " + time);
 			context.waitTicks(25);
 			boolean[] night = context.computeOnClient(client -> new boolean[] {
-					DayBar.isNight(client.level.getOverworldClockTime()), client.level.isDarkOutside()});
-			check(night[0] == night[1] && night[0] == (time > DayBar.NIGHT_START && time < DayBar.NIGHT_END), "day bar agrees with the game at " + time);
-			context.takeScreenshot("day-bar-" + time);
+					DayClock.isNight(client.level.getOverworldClockTime()), client.level.isDarkOutside()});
+			check(night[0] == night[1] && night[0] == (time > DayClock.NIGHT_START && time < DayClock.NIGHT_END), "clock agrees with the game at " + time);
+			context.takeScreenshot("clock-" + time);
 		}
 		server.runCommand("time set 1000");
 		context.waitTicks(5);
