@@ -8,7 +8,7 @@
 		"sources": "https://github.com/JohnnyCasares/realm-helper",
 		"issues": "https://github.com/JohnnyCasares/realm-helper/issues"
 	},
-	"license": "All-Rights-Reserved",
+	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
 		"client": [

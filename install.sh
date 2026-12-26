@@ -14,5 +14,5 @@ fi
 java -jar "$here/install/fabric-installer.jar" client -dir "$minecraft" -mcversion 26.4.1 -loader 0.20.1
 mkdir -p "$minecraft/mods"
 rm -f "$minecraft"/mods/realm-helper-*.jar
-cp "$here"/install/fabric-api-*.jar "$here/build/libs/realm-helper-1.6.0.jar" "$minecraft/mods/"
+cp "$here"/install/fabric-api-*.jar "$here/build/libs/realm-helper-1.6.1.jar" "$minecraft/mods/"
 echo "Done. Open the launcher, pick the fabric-loader-26.4.1 profile, and press Play."

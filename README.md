@@ -54,3 +54,7 @@ Needs Java 25. `./gradlew build` puts the mod in `build/libs`. In-game tests: `.
 Fabric installer (`fabric-installer.jar`) and Fabric API jars in `install/`.
 
 Not affiliated with Mojang, Microsoft or Anthropic.
+
+## License
+
+[MIT](LICENSE)
