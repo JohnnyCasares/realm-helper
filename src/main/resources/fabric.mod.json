@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "realmhelper",
+	"version": "${version}",
+	"name": "Realm Helper",
+	"description": "Corner map, compass, saved places, day/night bar, sorting, a separate chat window and more. Client-side only, works on Realms.",
+	"contact": {
+		"sources": "https://github.com/JohnnyCasares/realm-helper",
+		"issues": "https://github.com/JohnnyCasares/realm-helper/issues"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.realmhelper.RealmHelper"
+		]
+	},
+	"mixins": [
+		"realmhelper.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

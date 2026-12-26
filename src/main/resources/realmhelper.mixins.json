@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "io.realmhelper.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CameraMixin",
+		"ChatComponentMixin",
+		"ContainerScreenAccessor",
+		"DebugOverlayAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
